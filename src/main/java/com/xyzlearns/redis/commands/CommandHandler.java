@@ -114,6 +114,26 @@ public class CommandHandler {
 
                 out.write((":" + size + "\r\n").getBytes(StandardCharsets.UTF_8));
             }
+            case "lrange" -> {
+                String listKey = commands.get(1);
+                int left = Integer.parseInt(commands.get(2));
+                int right = Integer.parseInt(commands.get(3));
+
+                List<String> list = store.getList(listKey, left, right);
+
+                StringBuilder response = new StringBuilder();
+                response.append("*").append(list.size()).append("\r\n");
+
+                for (String element : list) {
+                    response.append("$")
+                            .append(element.getBytes(StandardCharsets.UTF_8).length)
+                            .append("\r\n")
+                            .append(element)
+                            .append("\r\n");
+                }
+
+                out.write(response.toString().getBytes(StandardCharsets.UTF_8));
+            }
             case "config" -> {
                 if (commands.size() != 3 ||
                         !commands.get(1).equalsIgnoreCase("get")) {

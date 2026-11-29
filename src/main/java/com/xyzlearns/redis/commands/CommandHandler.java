@@ -8,6 +8,7 @@ import com.xyzlearns.redis.storage.RedisStore;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CommandHandler {
@@ -101,11 +102,17 @@ public class CommandHandler {
             }
             case "rpush" -> {
                 String list_key = commands.get(1);
-                String element = commands.get(2);
+                int totalElements = commands.size();
 
-                int size = store.setListMap(list_key, element);
+                ArrayList<String> list = new ArrayList<>();
 
-                out.write((":"+size+"\r\n").getBytes(StandardCharsets.UTF_8));
+                for (int i = 2; i < totalElements; i++) {
+                    list.add(commands.get(i));
+                }
+
+                int size = store.setListMap(list_key, list);
+
+                out.write((":" + size + "\r\n").getBytes(StandardCharsets.UTF_8));
             }
             case "config" -> {
                 if (commands.size() != 3 ||

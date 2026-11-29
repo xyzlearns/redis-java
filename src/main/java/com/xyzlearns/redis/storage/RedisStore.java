@@ -31,11 +31,11 @@ public class RedisStore {
         return entry;
     }
 
-    public int setListMap(String key, String element) {
+    public int setListMap(String key, List<String> elements) {
         listMap.putIfAbsent(key, new ArrayList<>());
 
         List<String> list = listMap.get(key);
-        list.add(element);
+        list.addAll(elements);
 
         return list.size();
     }

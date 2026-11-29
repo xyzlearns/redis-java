@@ -2,11 +2,14 @@ package com.xyzlearns.redis.storage;
 
 import com.xyzlearns.redis.entity.RedisEntry;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RedisStore {
     private final Map<String, RedisEntry> map = new ConcurrentHashMap<>();
+    private final Map<String, List<String>> listMap = new ConcurrentHashMap<>();
 
     public void set(String key,String value ,long expiryTime){
         RedisEntry redisEntry = new RedisEntry(value,expiryTime);
@@ -26,5 +29,14 @@ public class RedisStore {
         }
 
         return entry;
+    }
+
+    public int setListMap(String key, String element) {
+        listMap.putIfAbsent(key, new ArrayList<>());
+
+        List<String> list = listMap.get(key);
+        list.add(element);
+
+        return list.size();
     }
 }

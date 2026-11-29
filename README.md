@@ -1,33 +1,173 @@
-[![progress-banner](https://backend.codecrafters.io/progress/redis/c4681eb6-697f-4e14-9347-d581a49ab4d6)](https://app.codecrafters.io/users/xyzlearns?r=2qF)
+# Redis in Java
 
-This is a starting point for Java solutions to the
-["Build Your Own Redis" Challenge](https://codecrafters.io/challenges/redis).
+A lightweight Redis-compatible server built from scratch in Java, implementing core Redis functionality over TCP using the RESP (Redis Serialization Protocol).
 
-In this challenge, you'll build a toy Redis clone that's capable of handling
-basic commands like `PING`, `SET` and `GET`. Along the way we'll learn about
-event loops, the Redis protocol and more.
+The goal of this project is to understand how Redis works internally by building its core components rather than relying on an existing Redis implementation.
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+## Features
 
-# Passing the first stage
+### Core Functionality
+- **TCP Server:** Accepts client connections using Java Sockets.
+- **Concurrent Clients:** Handles multiple client connections using multithreading.
+- **RESP Protocol:** Parses incoming Redis commands and generates RESP-compatible responses.
+- **Command Handling:** Modular command execution and dispatching.
 
-The entry point for your Redis implementation is in `src/main/java/Main.java`.
-Study and uncomment the relevant code, then run the command below to execute the
-tests on our servers:
+### Supported Functionality
 
-```sh
-codecrafters submit
+| Feature | Description |
+|---|---|
+| PING / ECHO | Server health checks and message echoing. |
+| SET / GET | Store and retrieve key-value pairs. |
+| Key Expiration | Supports EX and PX expiration options. |
+| Redis Lists | List data structure and list operations. |
+| CONFIG GET | Retrieves server configuration parameters. |
+| AOF Persistence | Persists write operations and restores data by replaying the append-only log. |
+
+### Additional Capabilities
+- Thread-safe in-memory storage using `ConcurrentHashMap`.
+- Lazy expiration of keys.
+- Configurable server settings through command-line flags.
+- Configurable AOF directory, filename, and synchronization policy.
+- Data recovery through AOF replay after server restart.
+
+## Tech Stack
+
+- **Language:** Java
+- **Networking:** Java Sockets
+- **Concurrency:** Java Threads
+- **Data Structures:** HashMap, ConcurrentHashMap, Deque
+- **Protocol:** RESP (Redis Serialization Protocol)
+- **Persistence:** Append Only File (AOF)
+
+## Project Structure
+
+```text
+src/main/java/com/xyzlearns/redis/
+│
+├── Main.java
+│
+├── commands/
+│   └── CommandHandler.java
+│
+├── config/
+│   └── RedisConfig.java
+│
+├── entity/
+│   └── RedisEntry.java
+│
+├── storage/
+│   ├── RedisStore.java
+│   └── AOFManager.java
+│
+└── utils/
+    └── RespParser.java
 ```
 
-That's all!
+## Getting Started
 
-# Stage 2 & beyond
+### Prerequisites
+- Java 17 or later
+- Redis CLI (for testing)
 
-Note: This section is for stages 2 and beyond.
+### Run the Server
 
-1. Ensure you have `mvn` installed locally
-1. Run `./your_program.sh` to run your Redis server, which is implemented in
-   `src/main/java/Main.java`.
-1. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
+Clone the repository:
+
+```bash
+git clone <YOUR_REPOSITORY_URL>
+cd redis-java
+```
+
+Start the server:
+
+```bash
+./your_program.sh
+```
+
+The server listens on port `6379` by default.
+
+### Configure the Server
+
+Configuration options can be overridden using command-line flags:
+
+```bash
+./your_program.sh \
+  --dir /tmp/redis-data \
+  --appendonly yes \
+  --appenddirname appendonlydir \
+  --appendfilename appendonly.aof \
+  --appendfsync everysec
+```
+
+| Flag | Default |
+|---|---|
+| `--dir` | Current working directory |
+| `--appendonly` | `no` |
+| `--appenddirname` | `appendonlydir` |
+| `--appendfilename` | `appendonly.aof` |
+| `--appendfsync` | `everysec` |
+
+## Testing
+
+Connect using Redis CLI:
+
+```bash
+redis-cli -p 6379
+```
+
+Example commands:
+
+```redis
+PING
+ECHO Hello Redis
+SET name Asmit
+GET name
+SET session active EX 60
+GET session
+CONFIG GET dir
+CONFIG GET appendonly
+```
+
+Test persistence by enabling AOF, writing data, restarting the server, and checking whether the data is restored.
+
+## Learning Objectives
+
+This project explores several fundamental systems concepts:
+
+- TCP client-server communication.
+- Application-layer protocol parsing.
+- RESP serialization and deserialization.
+- Concurrent request handling.
+- In-memory data management.
+- Redis data structures.
+- Key expiration and time-based operations.
+- Append-only logging and data recovery.
+- Runtime configuration management.
+
+## Roadmap
+
+- [x] Core Redis commands (PING, ECHO, SET, GET)
+- [x] Key expiration (EX / PX)
+- [x] Configuration management
+- [x] Command-line configuration flags
+- [x] Redis Lists
+- [x] Append Only File (AOF) persistence
+- [ ] RDB snapshot persistence
+- [ ] Transactions
+- [ ] Optimistic locking (WATCH / MULTI / EXEC)
+- [ ] Pub/Sub
+- [ ] Replication
+- [ ] Sorted Sets
+- [ ] Bitmaps
+- [ ] Geospatial commands
+- [ ] Authentication
+
+## Motivation
+
+Redis is more than a key-value store. It is an interesting example of how networking, data structures, concurrency, serialization, and persistence come together in a real-world system.
+
+Building this project from scratch is my way of understanding these systems concepts through practical implementation.
+
+---
+
+**Built with Java ☕**

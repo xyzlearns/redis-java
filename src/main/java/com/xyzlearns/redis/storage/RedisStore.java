@@ -41,11 +41,25 @@ public class RedisStore {
     }
 
     public  List<String> getList(String key, int left, int right){
+
         List<String> list = listMap.get(key);
-        List<String> result = new ArrayList<>();
-        for (int i=left;i<=right;i++){
-            result.add(list.get(i));
+
+        if (list == null) {
+            return new ArrayList<>();
         }
-        return result;
+
+        int size = list.size();
+
+        if (left < 0) left = size + left;
+        if (right < 0) right = size + right;
+
+        left = Math.max(0, left);
+        right = Math.min(size - 1, right);
+
+        if (left > right || left >= size) {
+            return new ArrayList<>();
+        }
+
+        return new ArrayList<>(list.subList(left, right + 1));
     }
 }

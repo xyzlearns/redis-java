@@ -75,6 +75,7 @@ public class RedisStore {
     }
 
     public int llen(String key){
+        if (listMap.get(key)==null) return 0;
         return listMap.get(key).size();
     }
 }

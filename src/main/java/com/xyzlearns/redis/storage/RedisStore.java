@@ -78,4 +78,20 @@ public class RedisStore {
         if (listMap.get(key)==null) return 0;
         return listMap.get(key).size();
     }
+
+    public String lpop(String key) {
+        Deque<String> list = listMap.get(key);
+
+        if (list == null || list.isEmpty()) {
+            return null;
+        }
+
+        String element = list.removeFirst();
+
+        if (list.isEmpty()) {
+            listMap.remove(key, list);
+        }
+
+        return element;
+    }
 }

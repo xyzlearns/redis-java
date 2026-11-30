@@ -139,6 +139,21 @@ public class CommandHandler {
 
                 out.write(response.toString().getBytes(StandardCharsets.UTF_8));
             }
+            case "lpop" -> {
+                String key = commands.get(1);
+
+                String element = store.lpop(key);
+
+                if (element == null) {
+                    out.write("$-1\r\n".getBytes(StandardCharsets.UTF_8));
+                } else {
+                    byte[] bytes = element.getBytes(StandardCharsets.UTF_8);
+
+                    out.write(("$" + bytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
+                    out.write(bytes);
+                    out.write("\r\n".getBytes(StandardCharsets.UTF_8));
+                }
+            }
             case "config" -> {
                 if (commands.size() != 3 ||
                         !commands.get(1).equalsIgnoreCase("get")) {

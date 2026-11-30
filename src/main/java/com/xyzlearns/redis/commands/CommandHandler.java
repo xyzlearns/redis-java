@@ -114,6 +114,11 @@ public class CommandHandler {
 
                 out.write((":" + size + "\r\n").getBytes(StandardCharsets.UTF_8));
             }
+            case "llen" -> {
+                String key = commands.get(1);
+                int size = store.llen(key);
+                out.write((":" + size + "\r\n").getBytes(StandardCharsets.UTF_8));
+            }
             case "lrange" -> {
                 String listKey = commands.get(1);
                 int left = Integer.parseInt(commands.get(2));

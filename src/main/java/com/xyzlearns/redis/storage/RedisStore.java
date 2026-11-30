@@ -2,14 +2,12 @@ package com.xyzlearns.redis.storage;
 
 import com.xyzlearns.redis.entity.RedisEntry;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RedisStore {
     private final Map<String, RedisEntry> map = new ConcurrentHashMap<>();
-    private final Map<String, List<String>> listMap = new ConcurrentHashMap<>();
+    private final Map<String, Deque<String>> listMap = new ConcurrentHashMap<>();
 
     public void set(String key,String value ,long expiryTime){
         RedisEntry redisEntry = new RedisEntry(value,expiryTime);
@@ -31,24 +29,25 @@ public class RedisStore {
         return entry;
     }
 
-    public int setListMap(String key, List<String> elements) {
-        listMap.putIfAbsent(key, new ArrayList<>());
+    public int rpush(String key, List<String> elements) {
+        listMap.putIfAbsent(key, new ArrayDeque<>());
 
-        List<String> list = listMap.get(key);
+        Deque<String> list = listMap.get(key);
         list.addAll(elements);
 
         return list.size();
     }
 
-    public  List<String> getList(String key, int left, int right){
+    public List<String> getList(String key, int left, int right) {
 
-        List<String> list = listMap.get(key);
+        Deque<String> list = listMap.get(key);
 
         if (list == null) {
             return new ArrayList<>();
         }
 
-        int size = list.size();
+        List<String> result = new ArrayList<>(list);
+        int size = result.size();
 
         if (left < 0) left = size + left;
         if (right < 0) right = size + right;
@@ -60,6 +59,18 @@ public class RedisStore {
             return new ArrayList<>();
         }
 
-        return new ArrayList<>(list.subList(left, right + 1));
+        return result.subList(left, right + 1);
+    }
+
+    public int lpush(String key, List<String> elements) {
+        listMap.putIfAbsent(key, new ArrayDeque<>());
+
+        Deque<String> list = listMap.get(key);
+
+        for (String element : elements) {
+            list.addFirst(element);
+        }
+
+        return list.size();
     }
 }

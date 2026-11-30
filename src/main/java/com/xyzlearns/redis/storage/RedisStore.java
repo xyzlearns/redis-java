@@ -94,4 +94,25 @@ public class RedisStore {
 
         return element;
     }
+
+    public List<String> lpop(String key, int count) {
+        Deque<String> list = listMap.get(key);
+
+        List<String> result = new ArrayList<>();
+
+        if (list == null || list.isEmpty()) {
+            return result;
+        }
+
+        while (count > 0 && !list.isEmpty()) {
+            result.add(list.removeFirst());
+            count--;
+        }
+
+        if (list.isEmpty()) {
+            listMap.remove(key, list);
+        }
+
+        return result;
+    }
 }

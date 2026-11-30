@@ -142,16 +142,32 @@ public class CommandHandler {
             case "lpop" -> {
                 String key = commands.get(1);
 
-                String element = store.lpop(key);
+                if (commands.size() == 2) {
+                    String element = store.lpop(key);
 
-                if (element == null) {
-                    out.write("$-1\r\n".getBytes(StandardCharsets.UTF_8));
+                    if (element == null) {
+                        out.write("$-1\r\n".getBytes(StandardCharsets.UTF_8));
+                    } else {
+                        byte[] bytes = element.getBytes(StandardCharsets.UTF_8);
+
+                        out.write(("$" + bytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
+                        out.write(bytes);
+                        out.write("\r\n".getBytes(StandardCharsets.UTF_8));
+                    }
                 } else {
-                    byte[] bytes = element.getBytes(StandardCharsets.UTF_8);
+                    int count = Integer.parseInt(commands.get(2));
 
-                    out.write(("$" + bytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
-                    out.write(bytes);
-                    out.write("\r\n".getBytes(StandardCharsets.UTF_8));
+                    List<String> elements = store.lpop(key, count);
+
+                    out.write(("*" + elements.size() + "\r\n").getBytes(StandardCharsets.UTF_8));
+
+                    for (String element : elements) {
+                        byte[] bytes = element.getBytes(StandardCharsets.UTF_8);
+
+                        out.write(("$" + bytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
+                        out.write(bytes);
+                        out.write("\r\n".getBytes(StandardCharsets.UTF_8));
+                    }
                 }
             }
             case "config" -> {

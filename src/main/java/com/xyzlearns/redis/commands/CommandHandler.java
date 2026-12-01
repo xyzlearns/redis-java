@@ -172,23 +172,31 @@ public class CommandHandler {
             }
             case "blpop" -> {
                 String key = commands.get(1);
-                long timeOutVal = Long.parseLong(commands.get(2));
-                String element = store.blpop(key, timeOutVal);
+                long timeout = (long) Double.parseDouble(commands.get(2));
 
-                if (element==null) {
-                    out.write("*-1\r\n".getBytes(StandardCharsets.UTF_8));
+                try {
+                    String element = store.blpop(key, timeout);
+
+                    if (element == null) {
+                        out.write("*-1\r\n".getBytes(StandardCharsets.UTF_8));
+                    } else {
+                        out.write("*2\r\n".getBytes(StandardCharsets.UTF_8));
+
+                        for (String value : List.of(key, element)) {
+                            byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
+
+                            out.write(("$" + bytes.length + "\r\n")
+                                    .getBytes(StandardCharsets.UTF_8));
+                            out.write(bytes);
+                            out.write("\r\n".getBytes(StandardCharsets.UTF_8));
+                        }
+                    }
+
+                    out.flush();
+
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
                 }
-                else {
-                    byte[] bytes = element.getBytes(StandardCharsets.UTF_8);
-                    byte[] keyBytes = key.getBytes(StandardCharsets.UTF_8);
-
-                    out.write(("*2"+"\r\n"+"$"+keyBytes.length+"\r\n").getBytes(StandardCharsets.UTF_8));
-                    out.write(bytes);
-                    out.write(("\r\n$" + bytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
-                    out.write(bytes);
-                    out.write("\r\n".getBytes(StandardCharsets.UTF_8));
-                }
-
             }
             case "config" -> {
                 if (commands.size() != 3 ||

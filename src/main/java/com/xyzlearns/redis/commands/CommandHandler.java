@@ -172,7 +172,7 @@ public class CommandHandler {
             }
             case "blpop" -> {
                 String key = commands.get(1);
-                long timeout = (long) Double.parseDouble(commands.get(2));
+                double timeout = Double.parseDouble(commands.get(2));
 
                 try {
                     String element = store.blpop(key, timeout);

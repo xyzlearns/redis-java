@@ -160,7 +160,7 @@ public class RedisStore {
         }
     }
 
-    public String blpop(String key, long timeout) throws InterruptedException {
+    public String blpop(String key, double timeout) throws InterruptedException {
 
         Waiter waiter = new Waiter();
 
@@ -192,7 +192,9 @@ public class RedisStore {
                 waiter.latch.await();
                 received = true;
             } else {
-                received = waiter.latch.await(timeout, TimeUnit.SECONDS);
+                long timeoutNanos = (long) (timeout * 1_000_000_000L);
+
+                received = waiter.latch.await(timeoutNanos, TimeUnit.NANOSECONDS);
             }
         } catch (InterruptedException e) {
 

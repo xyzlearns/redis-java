@@ -170,6 +170,26 @@ public class CommandHandler {
                     }
                 }
             }
+            case "blpop" -> {
+                String key = commands.get(1);
+                long timeOutVal = Long.parseLong(commands.get(2));
+                String element = store.blpop(key, timeOutVal);
+
+                if (element==null) {
+                    out.write("*-1\r\n".getBytes(StandardCharsets.UTF_8));
+                }
+                else {
+                    byte[] bytes = element.getBytes(StandardCharsets.UTF_8);
+                    byte[] keyBytes = key.getBytes(StandardCharsets.UTF_8);
+
+                    out.write(("*2"+"\r\n"+"$"+keyBytes.length+"\r\n").getBytes(StandardCharsets.UTF_8));
+                    out.write(bytes);
+                    out.write(("$" + bytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
+                    out.write(bytes);
+                    out.write("\r\n".getBytes(StandardCharsets.UTF_8));
+                }
+
+            }
             case "config" -> {
                 if (commands.size() != 3 ||
                         !commands.get(1).equalsIgnoreCase("get")) {
@@ -180,8 +200,7 @@ public class CommandHandler {
                 config(commands.get(2), out);
 
             }
-            default -> out.write(("-ERR unknown command '" +
-                    commands.get(0) + "'\r\n").getBytes());
+            default -> out.write(("-ERR unknown command '" + commands.get(0) + "'\r\n").getBytes());
         }
 
         out.flush();

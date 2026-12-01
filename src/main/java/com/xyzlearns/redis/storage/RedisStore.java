@@ -2,12 +2,16 @@ package com.xyzlearns.redis.storage;
 
 import com.xyzlearns.redis.entity.RedisEntry;
 
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 public class RedisStore {
     private final Map<String, RedisEntry> map = new ConcurrentHashMap<>();
     private final Map<String, Deque<String>> listMap = new ConcurrentHashMap<>();
+    private CountDownLatch latch = new CountDownLatch(1);
 
     public void set(String key,String value ,long expiryTime){
         RedisEntry redisEntry = new RedisEntry(value,expiryTime);
@@ -35,6 +39,9 @@ public class RedisStore {
         Deque<String> list = listMap.get(key);
         list.addAll(elements);
 
+        long count = latch.getCount();
+
+        if (count == 1) latch.countDown();
         return list.size();
     }
 
@@ -70,6 +77,10 @@ public class RedisStore {
         for (String element : elements) {
             list.addFirst(element);
         }
+
+        long count = latch.getCount();
+
+        if (count == 1) latch.countDown();
 
         return list.size();
     }
@@ -114,5 +125,28 @@ public class RedisStore {
         }
 
         return result;
+    }
+
+    public String blpop(String key,long timeOutVal){
+        Deque<String> list = listMap.get(key);
+
+        if (list !=null && !list.isEmpty()){
+            String element = list.removeFirst();
+            return element;
+        }
+
+        try {
+            if (timeOutVal ==0) latch.await();
+            else {
+                latch.await(timeOutVal, TimeUnit.SECONDS);
+            }
+
+        } catch (InterruptedException e) {
+            if (list !=null && !list.isEmpty()){
+                String element = list.removeFirst();
+                return element;
+            }
+        }
+        return "";
     }
 }

@@ -139,6 +139,10 @@ public class RedisStore {
             if (timeOutVal ==0) latch.await();
             else {
                 latch.await(timeOutVal, TimeUnit.SECONDS);
+                if (list !=null && !list.isEmpty()){
+                    String element = list.removeFirst();
+                    return element;
+                }
             }
 
         } catch (InterruptedException e) {

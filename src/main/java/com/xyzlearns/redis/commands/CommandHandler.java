@@ -184,7 +184,7 @@ public class CommandHandler {
 
                     out.write(("*2"+"\r\n"+"$"+keyBytes.length+"\r\n").getBytes(StandardCharsets.UTF_8));
                     out.write(bytes);
-                    out.write(("$" + bytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
+                    out.write(("\r\n$" + bytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
                     out.write(bytes);
                     out.write("\r\n".getBytes(StandardCharsets.UTF_8));
                 }

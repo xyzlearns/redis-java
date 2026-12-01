@@ -42,29 +42,33 @@ public class RedisStore {
 
     public int rpush(String key, List<String> elements) {
         synchronized (listLock) {
-            Deque<String> list =
-                    listMap.computeIfAbsent(key, k -> new ArrayDeque<>());
+
+            Deque<String> list = listMap.computeIfAbsent(key, k -> new ArrayDeque<>());
 
             list.addAll(elements);
 
+            int size = list.size();
+
             notifyBlockedClients(key, list);
 
-            return list.size();
+            return size;
         }
     }
 
     public int lpush(String key, List<String> elements) {
         synchronized (listLock) {
-            Deque<String> list =
-                    listMap.computeIfAbsent(key, k -> new ArrayDeque<>());
+
+            Deque<String> list = listMap.computeIfAbsent(key, k -> new ArrayDeque<>());
 
             for (String element : elements) {
                 list.addFirst(element);
             }
 
+            int size = list.size();
+
             notifyBlockedClients(key, list);
 
-            return list.size();
+            return size;
         }
     }
 

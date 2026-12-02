@@ -14,10 +14,12 @@ import java.util.List;
 public class CommandHandler {
     private final RedisStore store;
     private final RedisConfig redisConfig;
+    private final AofManager aofManager;
 
-    public CommandHandler(RedisStore redisStore,RedisConfig redisConfig){
+    public CommandHandler(RedisStore redisStore, RedisConfig redisConfig) {
         this.store = redisStore;
         this.redisConfig = redisConfig;
+        this.aofManager = new AofManager(redisConfig);
     }
 
     public void execute(List<String> commands, OutputStream out) throws IOException{
@@ -77,10 +79,9 @@ public class CommandHandler {
                 }
 
                 store.set(key, value, expiryTime);
-                AofManager manager = new AofManager(redisConfig);
 
                 if (persist) {
-                    manager.aofWrite(commands);
+                    aofManager.aofWrite(commands);
                 }
 
                 out.write("+OK\r\n".getBytes());
@@ -101,16 +102,34 @@ public class CommandHandler {
                 }
             }
             case "rpush" -> {
+                if (commands.size() < 3) {
+                    out.write("-ERR wrong number of arguments\r\n".getBytes());
+                    return;
+                }
+
                 String key = commands.get(1);
 
                 int size = store.rpush(key, commands.subList(2, commands.size()));
 
+                if (persist) {
+                    aofManager.aofWrite(commands);
+                }
+
                 out.write((":" + size + "\r\n").getBytes(StandardCharsets.UTF_8));
             }
             case "lpush" -> {
+                if (commands.size() < 3) {
+                    out.write("-ERR wrong number of arguments\r\n".getBytes());
+                    return;
+                }
+
                 String key = commands.get(1);
 
                 int size = store.lpush(key, commands.subList(2, commands.size()));
+
+                if (persist) {
+                    aofManager.aofWrite(commands);
+                }
 
                 out.write((":" + size + "\r\n").getBytes(StandardCharsets.UTF_8));
             }
@@ -148,25 +167,26 @@ public class CommandHandler {
                     if (element == null) {
                         out.write("$-1\r\n".getBytes(StandardCharsets.UTF_8));
                     } else {
-                        byte[] bytes = element.getBytes(StandardCharsets.UTF_8);
+                        if (persist) {
+                            aofManager.aofWrite(commands);
+                        }
 
-                        out.write(("$" + bytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
-                        out.write(bytes);
-                        out.write("\r\n".getBytes(StandardCharsets.UTF_8));
+                        writeBulkString(element, out);
                     }
-                } else {
+                }
+                else {
                     int count = Integer.parseInt(commands.get(2));
 
                     List<String> elements = store.lpop(key, count);
 
+                    if (persist && !elements.isEmpty()) {
+                        aofManager.aofWrite(commands);
+                    }
+
                     out.write(("*" + elements.size() + "\r\n").getBytes(StandardCharsets.UTF_8));
 
                     for (String element : elements) {
-                        byte[] bytes = element.getBytes(StandardCharsets.UTF_8);
-
-                        out.write(("$" + bytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
-                        out.write(bytes);
-                        out.write("\r\n".getBytes(StandardCharsets.UTF_8));
+                        writeBulkString(element, out);
                     }
                 }
             }
@@ -176,6 +196,10 @@ public class CommandHandler {
 
                 try {
                     String element = store.blpop(key, timeout);
+
+                    if (element != null && persist) {
+                        aofManager.aofWrite(List.of("LPOP", key));
+                    }
 
                     if (element == null) {
                         out.write("*-1\r\n".getBytes(StandardCharsets.UTF_8));

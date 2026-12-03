@@ -1,6 +1,6 @@
 package com.xyzlearns.redis.aof;
 
-import com.xyzlearns.redis.commands.CommandHandler;
+import com.xyzlearns.redis.handlers.CommandHandler;
 import com.xyzlearns.redis.config.RedisConfig;
 import com.xyzlearns.redis.utils.RespParser;
 import com.xyzlearns.redis.utils.RespSerializer;

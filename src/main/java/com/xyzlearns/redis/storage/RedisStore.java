@@ -2,7 +2,10 @@
 package com.xyzlearns.redis.storage;
 
 import com.xyzlearns.redis.entity.RedisEntry;
+import com.xyzlearns.redis.handlers.ClientHandler;
 
+import java.io.IOException;
+import java.net.Socket;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -12,7 +15,7 @@ public class RedisStore {
 
     private final Map<String, RedisEntry> map = new ConcurrentHashMap<>();
     private final Map<String, Deque<String>> listMap = new ConcurrentHashMap<>();
-    private final List<String> subscribedChannels = new ArrayList<>();
+    private final Map<ClientHandler,Set<String>> subscribedChannels = new HashMap<>();
 
     private final Object listLock = new Object();
 
@@ -237,8 +240,13 @@ public class RedisStore {
         return waiter.value;
     }
 
-    public int subscribe(String channel){
-        subscribedChannels.add(channel);
-        return subscribedChannels.size();
+    public int subscribe(String channel, ClientHandler clientHandler) throws IOException {
+        if (!subscribedChannels.containsKey(clientHandler)) {
+            subscribedChannels.put(clientHandler, new HashSet<>());
+        }
+
+        subscribedChannels.get(clientHandler).add(channel);
+        return subscribedChannels.get(clientHandler).size();
+
     }
 }

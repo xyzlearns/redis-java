@@ -2,14 +2,14 @@
 package com.xyzlearns.redis;
 
 import com.xyzlearns.redis.aof.AofManager;
-import com.xyzlearns.redis.commands.CommandHandler;
+import com.xyzlearns.redis.handlers.ClientHandler;
+import com.xyzlearns.redis.handlers.CommandHandler;
 import com.xyzlearns.redis.config.RedisConfig;
 import com.xyzlearns.redis.storage.RedisStore;
 import com.xyzlearns.redis.utils.RespParser;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -62,14 +62,14 @@ public class Main {
             CommandHandler commandHandler) {
 
         try (Socket socket = clientSocket) {
-
+            ClientHandler clientHandler = new ClientHandler(socket);
             InputStream in = socket.getInputStream();
             RespParser parser = new RespParser();
 
             List<String> commands;
 
             while ((commands = parser.respParser(in)) != null) {
-                commandHandler.execute(commands, socket.getOutputStream());
+                commandHandler.execute(commands, socket.getOutputStream(),clientHandler);
             }
 
         } catch (IOException e) {

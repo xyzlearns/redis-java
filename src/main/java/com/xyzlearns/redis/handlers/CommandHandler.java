@@ -1,4 +1,4 @@
-package com.xyzlearns.redis.commands;
+package com.xyzlearns.redis.handlers;
 
 import com.xyzlearns.redis.aof.AofManager;
 import com.xyzlearns.redis.config.RedisConfig;
@@ -14,6 +14,7 @@ public class CommandHandler {
     private final RedisStore store;
     private final RedisConfig redisConfig;
     private final AofManager aofManager;
+    private ClientHandler clientHandler;
 
     public CommandHandler(RedisStore redisStore, RedisConfig redisConfig) {
         this.store = redisStore;
@@ -22,6 +23,11 @@ public class CommandHandler {
     }
 
     public void execute(List<String> commands, OutputStream out) throws IOException{
+        execute(commands,out,true);
+    }
+
+    public void execute(List<String> commands, OutputStream out,ClientHandler clientHandler) throws IOException{
+        this.clientHandler = clientHandler;
         execute(commands,out,true);
     }
 
@@ -223,7 +229,7 @@ public class CommandHandler {
             }
             case "subscribe" -> {
                 String channel= commands.get(1);
-                int size = store.subscribe(channel);
+                int size = store.subscribe(channel,clientHandler);
                 out.write(("*3\r\n$9\r\nsubscribe\r\n$"+channel.length()+"\r\n"+channel+"\r\n:"+size+"\r\n").getBytes(StandardCharsets.UTF_8));
 
             }

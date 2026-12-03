@@ -12,6 +12,7 @@ public class RedisStore {
 
     private final Map<String, RedisEntry> map = new ConcurrentHashMap<>();
     private final Map<String, Deque<String>> listMap = new ConcurrentHashMap<>();
+    private final List<String> subscribedChannels = new ArrayList<>();
 
     private final Object listLock = new Object();
 
@@ -234,5 +235,10 @@ public class RedisStore {
         }
 
         return waiter.value;
+    }
+
+    public int subscribe(String channel){
+        subscribedChannels.add(channel);
+        return subscribedChannels.size();
     }
 }

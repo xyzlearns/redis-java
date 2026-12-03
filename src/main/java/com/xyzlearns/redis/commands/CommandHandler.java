@@ -8,7 +8,6 @@ import com.xyzlearns.redis.storage.RedisStore;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 
 public class CommandHandler {
@@ -221,6 +220,12 @@ public class CommandHandler {
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
+            }
+            case "subscribe" -> {
+                String channel= commands.get(1);
+                int size = store.subscribe(channel);
+                out.write(("*3\r\n$9\r\nsubscribe\r\n$"+channel.length()+"\r\n"+channel+"\r\n:"+size+"\r\n").getBytes(StandardCharsets.UTF_8));
+
             }
             case "config" -> {
                 if (commands.size() != 3 ||

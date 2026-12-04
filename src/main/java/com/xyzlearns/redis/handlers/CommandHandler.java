@@ -9,12 +9,13 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
 
 public class CommandHandler {
     private final RedisStore store;
     private final RedisConfig redisConfig;
     private final AofManager aofManager;
-    private ClientHandler clientHandler;
+
 
     public CommandHandler(RedisStore redisStore, RedisConfig redisConfig) {
         this.store = redisStore;
@@ -22,21 +23,43 @@ public class CommandHandler {
         this.aofManager = new AofManager(redisConfig);
     }
 
-    public void execute(List<String> commands, OutputStream out) throws IOException{
-        execute(commands,out,true);
+    private static final Set<String> SUBSCRIBED_ALLOWED_COMMANDS = Set.of(
+            "subscribe",
+            "unsubscribe",
+            "psubscribe",
+            "punsubscribe",
+            "ping",
+            "quit"
+    );
+
+    public void execute(List<String> commands, OutputStream out) throws IOException {
+        execute(commands, out, null, true);
     }
 
-    public void execute(List<String> commands, OutputStream out,ClientHandler clientHandler) throws IOException{
-        this.clientHandler = clientHandler;
-        execute(commands,out,true);
+    public void execute(List<String> commands, OutputStream out, ClientHandler clientHandler) throws IOException {
+        execute(commands, out, clientHandler, true);
     }
 
-    public void execute(List<String> commands, OutputStream out,boolean persist) throws IOException{
+    // Used for AOF replay, where persistence must be disabled.
+    public void execute(List<String> commands, OutputStream out, boolean persist) throws IOException {
+        execute(commands, out, null, persist);
+    }
+
+    public void execute(List<String> commands, OutputStream out,ClientHandler clientHandler,boolean persist) throws IOException{
         if (commands == null || commands.isEmpty()) {
             return;
         }
 
         String command = commands.get(0).toLowerCase();
+
+        // Subscribed-mode validation
+        if (clientHandler != null && clientHandler.isSubscribedMode() && !SUBSCRIBED_ALLOWED_COMMANDS.contains(command)) {
+
+            out.write(("-ERR Can't execute '" + command + "' in subscribed mode\r\n").getBytes(StandardCharsets.UTF_8));
+
+            out.flush();
+            return;
+        }
 
         switch (command) {
             case "ping" -> out.write("+PONG\r\n".getBytes());
@@ -227,12 +250,34 @@ public class CommandHandler {
                     Thread.currentThread().interrupt();
                 }
             }
-            case "subscribe" -> {
-                String channel= commands.get(1);
-                int size = store.subscribe(channel,clientHandler);
-                out.write(("*3\r\n$9\r\nsubscribe\r\n$"+channel.length()+"\r\n"+channel+"\r\n:"+size+"\r\n").getBytes(StandardCharsets.UTF_8));
 
+            case "subscribe" -> {
+
+                if (commands.size() < 2) {
+                    out.write("-ERR wrong number of arguments\r\n".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+
+                if (clientHandler == null) {
+                    out.write("-ERR client context missing\r\n".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+
+                String channel = commands.get(1);
+
+                int size = store.subscribe(channel, clientHandler);
+
+                clientHandler.enterSubscribedMode();
+
+                String response = "*3\r\n" +
+                                "$9\r\nsubscribe\r\n" +
+                                "$" + channel.getBytes(StandardCharsets.UTF_8).length + "\r\n" +
+                                channel + "\r\n" +
+                                ":" + size + "\r\n";
+
+                out.write(response.getBytes(StandardCharsets.UTF_8));
             }
+
             case "config" -> {
                 if (commands.size() != 3 ||
                         !commands.get(1).equalsIgnoreCase("get")) {

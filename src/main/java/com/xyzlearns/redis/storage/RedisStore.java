@@ -15,7 +15,7 @@ public class RedisStore {
 
     private final Map<String, RedisEntry> map = new ConcurrentHashMap<>();
     private final Map<String, Deque<String>> listMap = new ConcurrentHashMap<>();
-    private final Map<ClientHandler, Set<String>> subscribedChannels = new ConcurrentHashMap<>();
+    private final Map<ClientHandler,Set<String>> subscribedChannels = new HashMap<>();
 
     private final Object listLock = new Object();
 
@@ -240,15 +240,13 @@ public class RedisStore {
         return waiter.value;
     }
 
-    public int subscribe(String channel, ClientHandler clientHandler) {
+    public int subscribe(String channel, ClientHandler clientHandler) throws IOException {
+        if (!subscribedChannels.containsKey(clientHandler)) {
+            subscribedChannels.put(clientHandler, new HashSet<>());
+        }
 
-        Set<String> channels = subscribedChannels.computeIfAbsent(
-                clientHandler,
-                k -> ConcurrentHashMap.newKeySet()
-        );
+        subscribedChannels.get(clientHandler).add(channel);
+        return subscribedChannels.get(clientHandler).size();
 
-        channels.add(channel);
-
-        return channels.size();
     }
 }

@@ -62,7 +62,13 @@ public class CommandHandler {
         }
 
         switch (command) {
-            case "ping" -> out.write("+PONG\r\n".getBytes());
+            case "ping" -> {
+                if (clientHandler != null && clientHandler.isSubscribedMode()) {
+                    out.write(("*2\r\n" + "$4\r\npong\r\n" + "$0\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+                } else {
+                    out.write("+PONG\r\n".getBytes(StandardCharsets.UTF_8));
+                }
+            }
             case "echo" -> {
 
                 if (commands.size() != 2) {

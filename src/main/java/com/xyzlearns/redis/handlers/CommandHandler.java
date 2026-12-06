@@ -8,6 +8,8 @@ import com.xyzlearns.redis.storage.RedisStore;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -297,6 +299,45 @@ public class CommandHandler {
                 int count = store.publish(channel, message);
 
                 out.write((":" + count + "\r\n").getBytes(StandardCharsets.UTF_8));
+            }
+
+            case "unsubscribe" -> {
+
+                if (clientHandler == null) {
+                    out.write("-ERR client context missing\r\n".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+
+                // Redis UNSUBSCRIBE without arguments unsubscribes from all channels.
+                Set<String> channels;
+
+                if (commands.size() == 1) {
+                    channels = new HashSet<>(store.getSubscribedChannels(clientHandler));
+
+                    if (channels.isEmpty()) {
+                        channels.add("");
+                    }
+
+                } else {
+                    channels = new LinkedHashSet<>(commands.subList(1, commands.size()));
+                }
+
+                for (String channel : channels) {
+
+                    int remaining = store.unsubscribe(channel, clientHandler);
+
+                    String response = "*3\r\n" +
+                            "$11\r\nunsubscribe\r\n" +
+                            "$" + channel.getBytes(StandardCharsets.UTF_8).length + "\r\n" +
+                            channel + "\r\n" +
+                            ":" + remaining + "\r\n";
+
+                    out.write(response.getBytes(StandardCharsets.UTF_8));
+                }
+
+                if (store.getSubscribedChannels(clientHandler).isEmpty()) {
+                    clientHandler.exitSubscribedMode();
+                }
             }
 
             case "config" -> {

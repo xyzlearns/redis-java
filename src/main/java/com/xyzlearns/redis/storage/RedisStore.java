@@ -274,4 +274,34 @@ public class RedisStore {
 
         return count;
     }
+
+    public int unsubscribe(String channel, ClientHandler clientHandler) {
+
+        Set<String> channels = subscribedChannels.get(clientHandler);
+
+        if (channels == null) {
+            return 0;
+        }
+
+        channels.remove(channel);
+
+        int remaining = channels.size();
+
+        if (channels.isEmpty()) {
+            subscribedChannels.remove(clientHandler, channels);
+        }
+
+        return remaining;
+    }
+
+    public Set<String> getSubscribedChannels(ClientHandler clientHandler) {
+
+        Set<String> channels = subscribedChannels.get(clientHandler);
+
+        if (channels == null) {
+            return Collections.emptySet();
+        }
+
+        return new HashSet<>(channels);
+    }
 }

@@ -258,8 +258,17 @@ public class RedisStore {
 
         for (Map.Entry<ClientHandler, Set<String>> entry : subscribedChannels.entrySet()) {
 
+            ClientHandler client = entry.getKey();
+
             if (entry.getValue().contains(channel)) {
+
                 count++;
+
+                try {
+                    client.sendPubSubMessage(channel, message);
+                } catch (IOException e) {
+                    System.err.println("Failed to deliver Pub/Sub message: " + e.getMessage());
+                }
             }
         }
 

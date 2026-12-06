@@ -39,4 +39,25 @@ public class ClientHandler {
     public void close() throws IOException {
         socket.close();
     }
+
+    public synchronized void sendPubSubMessage(String channel, String message) throws IOException {
+
+        StringBuilder response = new StringBuilder();
+
+        response.append("*3\r\n");
+
+        response.append("$7\r\nmessage\r\n");
+
+        byte[] channelBytes = channel.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        response.append("$").append(channelBytes.length).append("\r\n");
+        response.append(channel).append("\r\n");
+
+        byte[] messageBytes = message.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        response.append("$").append(messageBytes.length).append("\r\n");
+        response.append(message).append("\r\n");
+
+        outputStream.write(response.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        outputStream.flush();
+    }
 }

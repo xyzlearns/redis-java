@@ -251,4 +251,18 @@ public class RedisStore {
 
         return channels.size();
     }
+
+    public int publish(String channel, String message) {
+
+        int count = 0;
+
+        for (Map.Entry<ClientHandler, Set<String>> entry : subscribedChannels.entrySet()) {
+
+            if (entry.getValue().contains(channel)) {
+                count++;
+            }
+        }
+
+        return count;
+    }
 }

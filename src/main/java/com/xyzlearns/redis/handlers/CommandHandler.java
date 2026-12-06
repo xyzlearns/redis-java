@@ -284,6 +284,21 @@ public class CommandHandler {
                 out.write(response.getBytes(StandardCharsets.UTF_8));
             }
 
+            case "publish" -> {
+
+                if (commands.size() != 3) {
+                    out.write("-ERR wrong number of arguments\r\n".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+
+                String channel = commands.get(1);
+                String message = commands.get(2);
+
+                int count = store.publish(channel, message);
+
+                out.write((":" + count + "\r\n").getBytes(StandardCharsets.UTF_8));
+            }
+
             case "config" -> {
                 if (commands.size() != 3 ||
                         !commands.get(1).equalsIgnoreCase("get")) {

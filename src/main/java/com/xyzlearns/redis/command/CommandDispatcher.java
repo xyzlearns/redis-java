@@ -59,7 +59,14 @@ public class CommandDispatcher {
             return;
         }
 
-        CommandContext context = new CommandContext(database, client, aofManager, pubSubManager, persist);
+        CommandContext context = new CommandContext(
+                database,
+                client,
+                aofManager,
+                pubSubManager,
+                redisConfig,
+                persist
+        );
 
         String response = command.execute(args, context);
 

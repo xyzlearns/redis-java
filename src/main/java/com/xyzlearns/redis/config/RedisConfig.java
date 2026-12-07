@@ -60,4 +60,11 @@ public class RedisConfig {
             System.out.println(e.getMessage());
         }
     }
+
+    public Path getAofDirectory() {
+        return Path.of(
+                getConfig("dir"),
+                getConfig("appenddirname")
+        );
+    }
 }

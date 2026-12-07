@@ -2,20 +2,16 @@
 package com.xyzlearns.redis.storage;
 
 import com.xyzlearns.redis.entity.RedisEntry;
-import com.xyzlearns.redis.handlers.ClientHandler;
 
-import java.io.IOException;
-import java.net.Socket;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-public class RedisStore {
+public class RedisDatabase {
 
     private final Map<String, RedisEntry> map = new ConcurrentHashMap<>();
     private final Map<String, Deque<String>> listMap = new ConcurrentHashMap<>();
-    private final Map<ClientHandler, Set<String>> subscribedChannels = new ConcurrentHashMap<>();
 
     private final Object listLock = new Object();
 
@@ -238,70 +234,5 @@ public class RedisStore {
         }
 
         return waiter.value;
-    }
-
-    public int subscribe(String channel, ClientHandler clientHandler) {
-
-        Set<String> channels = subscribedChannels.computeIfAbsent(
-                clientHandler,
-                k -> ConcurrentHashMap.newKeySet()
-        );
-
-        channels.add(channel);
-
-        return channels.size();
-    }
-
-    public int publish(String channel, String message) {
-
-        int count = 0;
-
-        for (Map.Entry<ClientHandler, Set<String>> entry : subscribedChannels.entrySet()) {
-
-            ClientHandler client = entry.getKey();
-
-            if (entry.getValue().contains(channel)) {
-
-                count++;
-
-                try {
-                    client.sendPubSubMessage(channel, message);
-                } catch (IOException e) {
-                    System.err.println("Failed to deliver Pub/Sub message: " + e.getMessage());
-                }
-            }
-        }
-
-        return count;
-    }
-
-    public int unsubscribe(String channel, ClientHandler clientHandler) {
-
-        Set<String> channels = subscribedChannels.get(clientHandler);
-
-        if (channels == null) {
-            return 0;
-        }
-
-        channels.remove(channel);
-
-        int remaining = channels.size();
-
-        if (channels.isEmpty()) {
-            subscribedChannels.remove(clientHandler, channels);
-        }
-
-        return remaining;
-    }
-
-    public Set<String> getSubscribedChannels(ClientHandler clientHandler) {
-
-        Set<String> channels = subscribedChannels.get(clientHandler);
-
-        if (channels == null) {
-            return Collections.emptySet();
-        }
-
-        return new HashSet<>(channels);
     }
 }

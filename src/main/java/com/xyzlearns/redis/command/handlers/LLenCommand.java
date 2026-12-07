@@ -1,0 +1,21 @@
+package com.xyzlearns.redis.command.handlers;
+
+import com.xyzlearns.redis.command.Command;
+import com.xyzlearns.redis.command.CommandContext;
+import com.xyzlearns.redis.utils.RespSerializer;
+
+import java.util.List;
+
+public class LLenCommand implements Command {
+
+    private final RespSerializer resp = new RespSerializer();
+
+    @Override
+    public String execute(List<String> args, CommandContext context) {
+        if (args.size() != 2) {
+            return resp.error("wrong number of arguments for 'llen' command");
+        }
+
+        return resp.integer(context.database().llen(args.get(1)));
+    }
+}

@@ -8,14 +8,14 @@ import java.util.List;
 
 public class EchoCommand implements Command {
 
-    private final RespSerializer serializer = new RespSerializer();
+    private final RespSerializer resp = new RespSerializer();
 
     @Override
     public String execute(List<String> args, CommandContext context) {
         if (args.size() != 2) {
-            return serializer.error("ERR wrong number of arguments for 'echo' command");
+            return resp.error("wrong number of arguments for 'echo' command");
         }
 
-        return serializer.bulkString(args.get(1));
+        return resp.bulkString(args.get(1));
     }
 }

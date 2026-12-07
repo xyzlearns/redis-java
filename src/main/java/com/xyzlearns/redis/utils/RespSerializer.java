@@ -1,4 +1,3 @@
-
 package com.xyzlearns.redis.utils;
 
 import java.nio.charset.StandardCharsets;
@@ -8,7 +7,6 @@ public class RespSerializer {
 
     public String serialize(List<String> command) {
         StringBuilder resp = new StringBuilder();
-
         resp.append("*").append(command.size()).append("\r\n");
 
         for (String arg : command) {
@@ -18,7 +16,6 @@ public class RespSerializer {
                     .append(arg)
                     .append("\r\n");
         }
-
         return resp.toString();
     }
 
@@ -27,7 +24,7 @@ public class RespSerializer {
     }
 
     public String error(String value) {
-        return "-" + value + "\r\n";
+        return "-ERR " + value + "\r\n";
     }
 
     public String integer(long value) {
@@ -35,25 +32,19 @@ public class RespSerializer {
     }
 
     public String bulkString(String value) {
-        if (value == null) {
-            return "$-1\r\n";
-        }
+        if (value == null) return "$-1\r\n";
 
-        byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
-
-        return "$" + bytes.length + "\r\n"
-                + value + "\r\n";
+        return "$" + value.getBytes(StandardCharsets.UTF_8).length
+                + "\r\n" + value + "\r\n";
     }
 
     public String array(List<String> values) {
         StringBuilder response = new StringBuilder();
-
         response.append("*").append(values.size()).append("\r\n");
 
         for (String value : values) {
             response.append(bulkString(value));
         }
-
         return response.toString();
     }
 }

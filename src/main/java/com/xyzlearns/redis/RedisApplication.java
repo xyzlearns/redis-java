@@ -1,3 +1,4 @@
+
 package com.xyzlearns.redis;
 
 import com.xyzlearns.redis.command.CommandDispatcher;
@@ -14,6 +15,16 @@ public class RedisApplication {
     public static void main(String[] args) throws IOException {
 
         RedisConfig config = new RedisConfig();
+
+        // Parse CodeCrafters command-line arguments
+        for (int i = 0; i + 1 < args.length; i += 2) {
+            String key = args[i].replaceFirst("^--", "");
+            String value = args[i + 1];
+
+            config.setConfig(key, value);
+        }
+
+        // Initialize AOF directory and manifest
         config.reload();
 
         RedisDatabase database = new RedisDatabase();
@@ -27,7 +38,7 @@ public class RedisApplication {
                 config
         );
 
-        // Recover persisted commands before starting the server
+        // Replay AOF before accepting connections
         aofManager.executeCommands(dispatcher);
 
         RedisServer server = new RedisServer(

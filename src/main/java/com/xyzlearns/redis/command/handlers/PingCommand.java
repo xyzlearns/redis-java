@@ -18,8 +18,7 @@ public class PingCommand implements Command {
 
         if (context.client() != null && context.client().isSubscribedMode()) {
             if (args.size() == 2) {
-                return "*2\r\n" + resp.bulkString("pong")
-                        + resp.bulkString(args.get(1));
+                return "*2\r\n" + resp.bulkString("pong") + resp.bulkString(args.get(1));
             }
             return "*2\r\n" + resp.bulkString("pong") + resp.bulkString("");
         }

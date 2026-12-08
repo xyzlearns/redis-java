@@ -66,6 +66,8 @@ public class CommandDispatcher {
         commands.put("UNSUBSCRIBE", new UnsubscribeCommand());
         commands.put("PUBLISH", new PublishCommand());
 
+        commands.put("INCR",new IncrCommand());
+
         commands.put("CONFIG", new ConfigCommand());
     }
 
@@ -82,8 +84,7 @@ public class CommandDispatcher {
 
         String commandName = args.get(0).toUpperCase();
 
-        if (client != null && client.isSubscribedMode()
-                && !SUBSCRIBED_ALLOWED.contains(commandName)) {
+        if (client != null && client.isSubscribedMode() && !SUBSCRIBED_ALLOWED.contains(commandName)) {
             write(outputStream, resp.error(
                     "Can't execute '" + commandName
                             + "': only (P|S)SUBSCRIBE, "
@@ -95,9 +96,7 @@ public class CommandDispatcher {
         Command command = commands.get(commandName);
 
         if (command == null) {
-            write(outputStream, resp.error(
-                    "unknown command '" + args.get(0) + "'"
-            ));
+            write(outputStream, resp.error("unknown command '" + args.get(0) + "'"));
             return;
         }
 

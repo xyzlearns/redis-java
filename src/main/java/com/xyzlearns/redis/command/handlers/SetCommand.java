@@ -12,8 +12,7 @@ public class SetCommand implements Command {
     private final RespSerializer resp = new RespSerializer();
 
     @Override
-    public String execute(List<String> args, CommandContext context)
-            throws IOException {
+    public String execute(List<String> args, CommandContext context) throws IOException {
 
         if (args.size() != 3 && args.size() != 5) {
             return resp.error("wrong number of arguments for 'set' command");

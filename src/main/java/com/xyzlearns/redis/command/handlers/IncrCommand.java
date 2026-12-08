@@ -26,7 +26,7 @@ public class IncrCommand implements Command {
         boolean valid = isValid(entry.getValue());
 
         if (!valid){
-            return resp.error("ERR value is not an integer or out of range");
+            return resp.error("value is not an integer or out of range");
         }
 
         long val = Long.parseLong(entry.getValue());

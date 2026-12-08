@@ -22,6 +22,13 @@ public class IncrCommand implements Command {
             context.database().set(key,"1",-1);
             return resp.integer(1L);
         }
+
+        boolean valid = isValid(entry.getValue());
+
+        if (!valid){
+            return resp.error("ERR value is not an integer or out of range");
+        }
+
         long val = Long.parseLong(entry.getValue());
         val++;
         String value = String.valueOf(val);
@@ -29,5 +36,14 @@ public class IncrCommand implements Command {
         context.database().set(key,value, entry.getExpiryTime());
 
         return resp.integer(val);
+    }
+
+    public static boolean isValid(String str) {
+        try {
+            Long.parseLong(str);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 }

@@ -18,11 +18,16 @@ public class IncrCommand implements Command {
         String key = args.get(1);
 
         RedisEntry entry = context.database().get(key);
-        int val = Integer.parseInt(entry.getValue());
+        if (entry == null){
+            context.database().set(key,"1",-1);
+            return resp.integer(1L);
+        }
+        long val = Long.parseLong(entry.getValue());
         val++;
         String value = String.valueOf(val);
 
         context.database().set(key,value, entry.getExpiryTime());
-        return value;
+
+        return resp.integer(val);
     }
 }

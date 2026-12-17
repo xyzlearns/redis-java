@@ -71,7 +71,7 @@ public class CommandDispatcher {
         commands.put("EXEC", new Command() {
             @Override
             public String execute(List<String> args, CommandContext context) throws IOException {
-                return "*0\r\n";
+                return "";
             }
         });
 
@@ -93,9 +93,15 @@ public class CommandDispatcher {
             }else {
                 List<List<String>> queue = database.getQueue();
                 client.exitMultiMode();
-                for (List<String> q :queue){
-                    execute(q,outputStream,client,persist);
+                if(queue.isEmpty()){
+                    write(outputStream,"*0\r\n");
+                }else {
+                    for (List<String> q :queue){
+                        execute(q,outputStream,client,persist);
+                    }
                 }
+
+
 
             }
 

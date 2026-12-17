@@ -92,9 +92,11 @@ public class CommandDispatcher {
 
             }else {
                 List<List<String>> queue = database.getQueue();
+                client.exitMultiMode();
                 for (List<String> q :queue){
                     execute(q,outputStream,client,persist);
                 }
+
             }
 
         }

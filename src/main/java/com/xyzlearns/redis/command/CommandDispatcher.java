@@ -68,6 +68,12 @@ public class CommandDispatcher {
 
         commands.put("INCR",new IncrCommand());
         commands.put("MULTI",new MultiCommand());
+        commands.put("EXEC", new Command() {
+            @Override
+            public String execute(List<String> args, CommandContext context) throws IOException {
+                return "";
+            }
+        });
 
         commands.put("CONFIG", new ConfigCommand());
     }

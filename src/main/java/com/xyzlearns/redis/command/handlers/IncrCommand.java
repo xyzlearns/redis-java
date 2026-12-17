@@ -11,7 +11,7 @@ public class IncrCommand implements Command {
     private final RespSerializer resp = new RespSerializer();
     @Override
     public String execute(List<String> args, CommandContext context) throws IOException {
-        if(context.client().isMultiMode()) {
+        if(context.client() != null && context.client().isMultiMode()) {
             context.database().queue(args);
             return resp.simpleString("QUEUED");
         }

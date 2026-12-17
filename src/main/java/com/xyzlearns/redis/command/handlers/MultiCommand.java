@@ -10,7 +10,7 @@ public class MultiCommand implements Command {
     @Override
     public String execute(List<String> args, CommandContext context) throws IOException {
         RespSerializer serializer = new RespSerializer();
-        
+        context.client().enterMultiMode();
         return serializer.simpleString("OK");
     }
 }

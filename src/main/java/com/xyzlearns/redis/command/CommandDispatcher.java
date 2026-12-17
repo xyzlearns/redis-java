@@ -79,6 +79,20 @@ public class CommandDispatcher {
             boolean persist
     ) throws IOException {
 
+        if (args.get(0).equalsIgnoreCase("EXEC")){
+            RespSerializer respSerializer = new RespSerializer();
+            if (!client.isMultiMode()) {
+                write(outputStream, resp.error("EXEC without MULTI"));
+
+            }else {
+                List<List<String>> queue = database.getQueue();
+                for (List<String> q :queue){
+                    execute(q,outputStream,client,persist);
+                }
+            }
+
+        }
+
         if (args == null || args.isEmpty()) {
             return;
         }

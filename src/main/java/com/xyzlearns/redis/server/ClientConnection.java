@@ -19,6 +19,7 @@ public class ClientConnection implements Runnable {
     private final CommandDispatcher dispatcher;
     private final PubSubManager pubSubManager;
     private volatile boolean subscribedMode = false;
+    private volatile boolean multiMode = false;
 
     public ClientConnection(
             Socket socket,
@@ -83,6 +84,18 @@ public class ClientConnection implements Runnable {
 
     public void exitSubscribedMode() {
         this.subscribedMode = false;
+    }
+
+    public boolean isMultiMode(){
+        return multiMode;
+    }
+
+    public void enterMultiMode(){
+        this.multiMode = true;
+    }
+
+    public void exitMultiMode(){
+        this.multiMode = false;
     }
 
     public OutputStream getOutputStream() {

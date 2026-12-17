@@ -12,8 +12,11 @@ public class RPushCommand implements Command {
     private final RespSerializer resp = new RespSerializer();
 
     @Override
-    public String execute(List<String> args, CommandContext context)
-            throws IOException {
+    public String execute(List<String> args, CommandContext context) throws IOException {
+        if(context.client().isMultiMode()) {
+            context.database().queue(args);
+            return resp.simpleString("QUEUED");
+        }
 
         if (args.size() < 3) {
             return resp.error("wrong number of arguments for 'rpush' command");

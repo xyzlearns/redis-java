@@ -13,6 +13,11 @@ public class UnsubscribeCommand implements Command {
 
     @Override
     public String execute(List<String> args, CommandContext context) {
+        if(context.client().isMultiMode()) {
+            context.database().queue(args);
+            return resp.simpleString("QUEUED");
+        }
+
         if (context.client() == null) {
             return resp.error("client connection required");
         }

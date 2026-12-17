@@ -12,6 +12,7 @@ public class RedisDatabase {
 
     private final Map<String, RedisEntry> map = new ConcurrentHashMap<>();
     private final Map<String, Deque<String>> listMap = new ConcurrentHashMap<>();
+    private final List<List<String>> queue = new ArrayList<>();
 
     private final Object listLock = new Object();
 
@@ -79,11 +80,8 @@ public class RedisDatabase {
         if (queue == null) return;
 
         while (!queue.isEmpty() && !list.isEmpty()) {
-
             Waiter waiter = queue.removeFirst();
-
             waiter.value = list.removeFirst();
-
             waiter.latch.countDown();
         }
 
@@ -234,5 +232,13 @@ public class RedisDatabase {
         }
 
         return waiter.value;
+    }
+
+    public void queue(List<String> command){
+        queue.add(command);
+    }
+
+    public List<List<String>> getQueue(){
+        return queue;
     }
 }

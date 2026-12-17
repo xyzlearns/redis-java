@@ -71,7 +71,7 @@ public class CommandDispatcher {
         commands.put("EXEC", new Command() {
             @Override
             public String execute(List<String> args, CommandContext context) throws IOException {
-                return "";
+                return "*0\r\n";
             }
         });
 

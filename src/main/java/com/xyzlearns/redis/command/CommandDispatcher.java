@@ -68,15 +68,10 @@ public class CommandDispatcher {
 
         commands.put("INCR",new IncrCommand());
         commands.put("MULTI",new MultiCommand());
-        commands.put("EXEC", new Command() {
-            @Override
-            public String execute(List<String> args, CommandContext context) throws IOException {
-                return "";
-            }
-        });
 
         commands.put("CONFIG", new ConfigCommand());
     }
+
 
     public void execute(
             List<String> args,
@@ -85,35 +80,61 @@ public class CommandDispatcher {
             boolean persist
     ) throws IOException {
 
-        if (args.get(0).equalsIgnoreCase("EXEC")){
-            RespSerializer respSerializer = new RespSerializer();
-            if (!client.isMultiMode()) {
-                write(outputStream, resp.error("EXEC without MULTI"));
-
-            }else {
-                List<List<String>> queue = database.getQueue();
-                client.exitMultiMode();
-                if(queue.isEmpty()){
-                    write(outputStream,"*0\r\n");
-                }else {
-                    for (List<String> q :queue){
-                        execute(q,outputStream,client,persist);
-                    }
-                }
-
-
-
-            }
-
-        }
-
         if (args == null || args.isEmpty()) {
             return;
         }
 
         String commandName = args.get(0).toUpperCase();
 
-        if (client != null && client.isSubscribedMode() && !SUBSCRIBED_ALLOWED.contains(commandName)) {
+        if (commandName.equals("EXEC")) {
+
+            if (!client.isMultiMode()) {
+                write(outputStream, resp.error("EXEC without MULTI"));
+                return;
+            }
+
+            List<List<String>> queue = client.getTransactionQueue();
+
+            // Exit transaction mode before executing commands
+            client.exitMultiMode();
+            client.clearTransactionQueue();
+
+            StringBuilder response = new StringBuilder();
+            response.append("*").append(queue.size()).append("\r\n");
+
+            CommandContext context = new CommandContext(
+                    database,
+                    client,
+                    aofManager,
+                    pubSubManager,
+                    redisConfig,
+                    persist
+            );
+
+            for (List<String> queuedArgs : queue) {
+
+                String queuedCommandName = queuedArgs.get(0).toUpperCase();
+
+                Command queuedCommand = commands.get(queuedCommandName);
+
+                if (queuedCommand == null) {
+                    response.append(resp.error("unknown command '" + queuedArgs.get(0) + "'"));
+                    continue;
+                }
+
+                // Execute directly, bypassing transaction interception
+                String result = queuedCommand.execute(queuedArgs, context);
+
+                response.append(result);
+            }
+
+            write(outputStream, response.toString());
+            return;
+        }
+
+        if (client != null && client.isSubscribedMode()
+                && !SUBSCRIBED_ALLOWED.contains(commandName)) {
+
             write(outputStream, resp.error(
                     "Can't execute '" + commandName
                             + "': only (P|S)SUBSCRIBE, "
@@ -125,7 +146,19 @@ public class CommandDispatcher {
         Command command = commands.get(commandName);
 
         if (command == null) {
-            write(outputStream, resp.error("unknown command '" + args.get(0) + "'"));
+            write(outputStream, resp.error(
+                    "unknown command '" + args.get(0) + "'"
+            ));
+            return;
+        }
+
+        // Queue commands during MULTI
+        if (client != null
+                && client.isMultiMode()
+                && !commandName.equals("MULTI")) {
+
+            client.queueCommand(args);
+            write(outputStream, resp.simpleString("QUEUED"));
             return;
         }
 
@@ -141,6 +174,7 @@ public class CommandDispatcher {
         String response = command.execute(args, context);
         write(outputStream, response);
     }
+
 
     private void write(OutputStream outputStream, String response)
             throws IOException {

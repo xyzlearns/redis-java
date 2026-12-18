@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ClientConnection implements Runnable {
@@ -18,6 +19,7 @@ public class ClientConnection implements Runnable {
     private final OutputStream outputStream;
     private final CommandDispatcher dispatcher;
     private final PubSubManager pubSubManager;
+    private final List<List<String>> transactionQueue = new ArrayList<>();
     private volatile boolean subscribedMode = false;
     private volatile boolean multiMode = false;
 
@@ -104,6 +106,18 @@ public class ClientConnection implements Runnable {
 
     public void close() throws IOException {
         socket.close();
+    }
+
+    public void queueCommand(List<String> args) {
+        transactionQueue.add(new ArrayList<>(args));
+    }
+
+    public List<List<String>> getTransactionQueue() {
+        return new ArrayList<>(transactionQueue);
+    }
+
+    public void clearTransactionQueue() {
+        transactionQueue.clear();
     }
 
     public synchronized void sendPubSubMessage(

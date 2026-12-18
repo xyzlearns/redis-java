@@ -68,6 +68,7 @@ public class CommandDispatcher {
 
         commands.put("INCR",new IncrCommand());
         commands.put("MULTI",new MultiCommand());
+        commands.put("DISCARD",new DiscardCommand());
 
         commands.put("CONFIG", new ConfigCommand());
     }

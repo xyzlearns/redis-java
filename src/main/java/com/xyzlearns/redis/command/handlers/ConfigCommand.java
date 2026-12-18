@@ -13,11 +13,6 @@ public class ConfigCommand implements Command {
     @Override
     public String execute(List<String> args, CommandContext context) {
 
-        if(context.client() != null && context.client().isMultiMode()) {
-            context.database().queue(args);
-            return resp.simpleString("QUEUED");
-        }
-
         if (args.size() != 3 || !args.get(1).equalsIgnoreCase("GET")) {
             return resp.error("syntax error");
         }

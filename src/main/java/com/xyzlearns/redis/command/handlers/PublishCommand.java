@@ -12,10 +12,6 @@ public class PublishCommand implements Command {
 
     @Override
     public String execute(List<String> args, CommandContext context) {
-        if(context.client() != null && context.client().isMultiMode()) {
-            context.database().queue(args);
-            return resp.simpleString("QUEUED");
-        }
 
         if (args.size() != 3) {
             return resp.error("wrong number of arguments for 'publish' command");

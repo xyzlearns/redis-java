@@ -13,10 +13,6 @@ public class SetCommand implements Command {
 
     @Override
     public String execute(List<String> args, CommandContext context) throws IOException {
-        if(context.client() != null && context.client().isMultiMode()) {
-            context.database().queue(args);
-            return resp.simpleString("QUEUED");
-        }
 
         if (args.size() != 3 && args.size() != 5) {
             return resp.error("wrong number of arguments for 'set' command");

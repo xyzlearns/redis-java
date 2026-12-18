@@ -154,9 +154,7 @@ public class CommandDispatcher {
         }
 
         // Queue commands during MULTI
-        if (client != null
-                && client.isMultiMode()
-                && !commandName.equals("MULTI")) {
+        if (client != null && client.isMultiMode() && !commandName.equals("MULTI") && !commandName.equals("DISCARD")) {
 
             client.queueCommand(args);
             write(outputStream, resp.simpleString("QUEUED"));

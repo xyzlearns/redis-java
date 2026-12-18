@@ -11,10 +11,6 @@ public class IncrCommand implements Command {
     private final RespSerializer resp = new RespSerializer();
     @Override
     public String execute(List<String> args, CommandContext context) throws IOException {
-        if(context.client() != null && context.client().isMultiMode()) {
-            context.database().queue(args);
-            return resp.simpleString("QUEUED");
-        }
 
         if (args.size()!=2){
             return resp.error("wrong number of arguments for 'INCR' command");

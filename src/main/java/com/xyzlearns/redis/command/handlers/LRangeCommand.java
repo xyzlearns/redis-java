@@ -12,10 +12,6 @@ public class LRangeCommand implements Command {
 
     @Override
     public String execute(List<String> args, CommandContext context) {
-        if(context.client() != null && context.client().isMultiMode()) {
-            context.database().queue(args);
-            return resp.simpleString("QUEUED");
-        }
 
         if (args.size() != 4) {
             return resp.error("wrong number of arguments for 'lrange' command");
